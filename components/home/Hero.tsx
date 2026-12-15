@@ -80,12 +80,16 @@ export function Hero({ locale, content = heroContent, primaryCta, secondaryCta, 
         />
 
         <div className="relative z-10 flex h-full flex-col justify-center px-6 py-16 sm:px-10 lg:max-w-2xl lg:px-16 lg:py-24">
-          <Reveal delay={0.1}>
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.12] text-brand-ink sm:text-5xl lg:text-6xl">
-              {content.headline[locale]}{" "}
-              <span className="text-gradient-brand">{content.headlineAccent[locale]}</span>
-            </h1>
-          </Reveal>
+          {/* Not wrapped in <Reveal>: this heading is the page's LCP
+              candidate, and Reveal's opacity:0 initial state (see
+              components/motion/Reveal.tsx) would hold it invisible until
+              Framer Motion hydrates and the viewport check fires, pushing
+              back the LCP timing. It paints immediately instead; the
+              paragraph and CTAs below it keep their entrance animation. */}
+          <h1 className="text-balance text-4xl font-extrabold leading-[1.12] text-brand-ink sm:text-5xl lg:text-6xl">
+            {content.headline[locale]}{" "}
+            <span className="text-gradient-brand">{content.headlineAccent[locale]}</span>
+          </h1>
 
           <Reveal delay={0.2}>
             <p className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-brand-ink-soft sm:text-lg">
