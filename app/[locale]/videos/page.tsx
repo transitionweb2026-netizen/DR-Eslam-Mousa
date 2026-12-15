@@ -9,6 +9,7 @@ import { getVideos } from "@/lib/cms/publicContent";
 import { getFinalCtaSettings, getContactInfo, getSocialLinks } from "@/lib/cms/publicSettings";
 
 import { Hero } from "@/components/home/Hero";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { VideoCard } from "@/components/home/VideoCard";
 import { CTASection } from "@/components/home/CTASection";
@@ -51,9 +52,16 @@ export default async function VideosPage({ params }: PageProps<"/[locale]/videos
         socialLinks={socialLinks}
       />
 
-      <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8" aria-label="Video library">
+      <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8" aria-labelledby="video-library-heading">
         <div className="mx-auto max-w-7xl">
-          <Stagger className="flex flex-wrap justify-center gap-6">
+          {/* The grid previously had only an `aria-label`, so the heading
+              structure skipped from the page's H1 straight to each card's
+              H3 with no H2 in between (unlike Services/Articles, which both
+              have one here). This reuses the page's own existing "Video
+              Library" / "مكتبة الفيديو" copy (lib/cms/publicSections.ts's
+              videos hero `eyebrow`) rather than inventing new wording. */}
+          <SectionHeader locale={locale} headingId="video-library-heading" title={hero.content.eyebrow} />
+          <Stagger className="mt-12 flex flex-wrap justify-center gap-6">
             {videos.map((video) => (
               <StaggerItem key={video.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
                 <VideoCard video={video} locale={locale} />
