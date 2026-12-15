@@ -9,16 +9,9 @@ import type { Locale } from "@/lib/i18n/config";
 interface ServiceCardProps {
   specialty: SpecialtyItem;
   locale: Locale;
-  /**
-   * When provided, the card becomes a button that opens this handler (used
-   * by the Services page to open the detail modal) instead of navigating.
-   * Every other usage (Home page) is unaffected and keeps linking to
-   * /services#service-{slug}.
-   */
-  onSelect?: () => void;
 }
 
-export function ServiceCard({ specialty, locale, onSelect }: ServiceCardProps) {
+export function ServiceCard({ specialty, locale }: ServiceCardProps) {
   const className =
     "glass-card glass-card-hover glass-sheen glass-tint-blue group flex h-full w-full flex-col overflow-hidden rounded-3xl text-start";
 
@@ -50,16 +43,8 @@ export function ServiceCard({ specialty, locale, onSelect }: ServiceCardProps) {
     </>
   );
 
-  if (onSelect) {
-    return (
-      <button type="button" onClick={onSelect} aria-haspopup="dialog" className={className}>
-        {body}
-      </button>
-    );
-  }
-
   return (
-    <Link href={`/${locale}/services#service-${specialty.slug}`} className={className}>
+    <Link href={`/${locale}/services/${specialty.slug}`} className={className}>
       {body}
     </Link>
   );

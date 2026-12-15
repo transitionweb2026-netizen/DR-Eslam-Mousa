@@ -69,3 +69,111 @@ export function siteEntityJsonLd(input: SiteEntityInput): JsonLdObject[] {
 
   return [physician, website];
 }
+
+/**
+ * MedicalWebPage JSON-LD for a single Service or Condition detail page
+ * (/services/[slug], /conditions/[slug]) — built entirely from that item's
+ * own existing CMS fields (title/description), never new copy. `aboutType`
+ * picks the schema.org entity the page is about: a surgical specialty is a
+ * MedicalProcedure, a patient-facing symptom/condition is a MedicalCondition.
+ */
+export function medicalWebPageJsonLd(input: {
+  locale: Locale;
+  url: string;
+  name: string;
+  description: string;
+  aboutType: "MedicalProcedure" | "MedicalCondition";
+}): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    url: input.url,
+    name: input.name,
+    description: input.description,
+    inLanguage: localeTag[input.locale],
+    about: { "@type": input.aboutType, name: input.name, description: input.description },
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+}
+
+/**
+ * Article JSON-LD for an /articles/[slug] detail page — every value comes
+ * straight from the existing `articles` CMS row (title, excerpt, image,
+ * category, publish date); nothing here is invented copy.
+ */
+export function articleJsonLd(input: {
+  locale: Locale;
+  url: string;
+  headline: string;
+  description: string;
+  imageUrl: string;
+  datePublished: string;
+  section: string;
+  authorName: string;
+}): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    url: input.url,
+    headline: input.headline,
+    description: input.description,
+    image: input.imageUrl,
+    datePublished: input.datePublished,
+    articleSection: input.section || undefined,
+    inLanguage: localeTag[input.locale],
+    author: { "@type": "Person", name: input.authorName },
+    publisher: { "@id": `${SITE_URL}/#physician` },
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+}
+
+/**
+ * Parses the site's existing "mm:ss" / "h:mm:ss" Duration Label (e.g.
+ * "06:12") into an ISO 8601 duration (e.g. "PT6M12S") for VideoObject JSON-LD.
+ * Returns null for anything that doesn't match rather than guessing.
+ */
+export function parseDurationLabelToIso8601(label: string): string | null {
+  const match = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(label.trim());
+  if (!match) return null;
+  const hours = match[1] ? Number(match[1]) : 0;
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3]);
+  if ([hours, minutes, seconds].some((n) => Number.isNaN(n))) return null;
+  const h = hours > 0 ? `${hours}H` : "";
+  const m = minutes > 0 ? `${minutes}M` : "";
+  const s = `${seconds}S`;
+  return `PT${h}${m}${s}`;
+}
+
+/**
+ * VideoObject JSON-LD for a /videos/[slug] detail page — the server-rendered
+ * counterpart to the video player itself (see that route), built only from
+ * the existing `videos` CMS row's own fields.
+ */
+export function videoObjectJsonLd(input: {
+  locale: Locale;
+  url: string;
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  uploadDate: string | null;
+  durationLabel: string;
+  contentUrl: string | null;
+  embedUrl: string | null;
+}): JsonLdObject {
+  const duration = parseDurationLabelToIso8601(input.durationLabel);
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    url: input.url,
+    name: input.name,
+    description: input.description,
+    thumbnailUrl: input.thumbnailUrl,
+    inLanguage: localeTag[input.locale],
+    uploadDate: input.uploadDate ?? undefined,
+    duration: duration ?? undefined,
+    contentUrl: input.contentUrl ?? undefined,
+    embedUrl: input.embedUrl ?? undefined,
+    publisher: { "@id": `${SITE_URL}/#physician` },
+  };
+}

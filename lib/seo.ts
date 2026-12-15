@@ -139,14 +139,15 @@ export function buildPageMetadata(locale: Locale, path: PublicPath, seo: PageSeo
 
 export type JsonLdObject = Record<string, unknown>;
 
-export function breadcrumbJsonLd(locale: Locale, path: PublicPath): JsonLdObject {
-  const items = [{ name: HOME_BREADCRUMB_LABEL[locale], url: absoluteUrl(localizedPath(locale, "")) }];
-  if (path !== "") {
-    items.push({
-      name: PAGE_BREADCRUMB_LABEL[path][locale],
-      url: absoluteUrl(localizedPath(locale, path)),
-    });
-  }
+/**
+ * Turns an ordered list of breadcrumb entries into a BreadcrumbList. Shared
+ * by `breadcrumbJsonLd` (every top-level page, 1-2 entries) and the
+ * per-item detail pages (/services/[slug], /conditions/[slug],
+ * /articles/[slug], /videos/[slug]), which need a third entry for the item
+ * itself and so build their `items` array directly rather than through
+ * `breadcrumbJsonLd`'s `PublicPath`-only signature.
+ */
+export function breadcrumbListJsonLd(items: { name: string; url: string }[]): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -157,6 +158,17 @@ export function breadcrumbJsonLd(locale: Locale, path: PublicPath): JsonLdObject
       item: item.url,
     })),
   };
+}
+
+export function breadcrumbJsonLd(locale: Locale, path: PublicPath): JsonLdObject {
+  const items = [{ name: HOME_BREADCRUMB_LABEL[locale], url: absoluteUrl(localizedPath(locale, "")) }];
+  if (path !== "") {
+    items.push({
+      name: PAGE_BREADCRUMB_LABEL[path][locale],
+      url: absoluteUrl(localizedPath(locale, path)),
+    });
+  }
+  return breadcrumbListJsonLd(items);
 }
 
 export function webPageJsonLd(locale: Locale, path: PublicPath, title: string, description: string): JsonLdObject {
