@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { resolveMediaUrl, type MediaRow } from "@/lib/cms/media";
+import { resolveMediaUrl, formatDurationLabel, type MediaRow } from "@/lib/cms/media";
 import { uploadMediaFromBrowser } from "@/lib/cms/clientMediaUpload";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,13 @@ interface MediaPickerProps {
   category: MediaRow["category"];
   value: MediaRow | null;
   onChange: (media: MediaRow | null) => void;
+  /**
+   * Called with a formatted "mm:ss" label right after a video upload whose
+   * real duration could be read (see clientMediaUpload's probeVideoDuration)
+   * — lets a caller auto-fill a sibling "Duration Label" field instead of
+   * leaving it to be typed by hand. Ignored for non-video buckets.
+   */
+  onDuration?: (label: string) => void;
 }
 
 function acceptFor(bucket: MediaPickerProps["bucket"]): string {
@@ -27,7 +34,7 @@ function acceptFor(bucket: MediaPickerProps["bucket"]): string {
  * media library (components/admin/... reuses the same table the top-level
  * Media Library page browses).
  */
-export function MediaPicker({ label, bucket, category, value, onChange }: MediaPickerProps) {
+export function MediaPicker({ label, bucket, category, value, onChange, onDuration }: MediaPickerProps) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<MediaRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -64,6 +71,9 @@ export function MediaPicker({ label, bucket, category, value, onChange }: MediaP
         return;
       }
       onChange(result.data);
+      if (bucket === "videos" && result.data.duration_seconds != null) {
+        onDuration?.(formatDurationLabel(result.data.duration_seconds));
+      }
       setOpen(false);
     } catch (err) {
       // Belt-and-suspenders: uploadMediaFromBrowser already returns errors

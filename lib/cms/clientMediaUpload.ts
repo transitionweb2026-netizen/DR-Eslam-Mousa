@@ -59,6 +59,34 @@ function uploadWithProgress(
 }
 
 /**
+ * Reads a video file's real duration client-side via a throwaway, never-
+ * mounted `<video>` element — no server round-trip, no ffprobe dependency.
+ * `media.duration_seconds` (supabase/migrations/0003_media.sql) exists for
+ * exactly this but was never populated, leaving every video's duration to
+ * be typed by hand into the admin's "Duration Label" field — the source of
+ * at least two published videos showing a duration that doesn't match the
+ * real file. This makes a future upload capture the true value
+ * automatically; see uploadMediaFromBrowser below and MediaPicker's
+ * `onDuration`. Resolves `null` if the browser can't read it (e.g. an
+ * unsupported codec) rather than failing the whole upload over a
+ * non-essential value.
+ */
+function probeVideoDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    const finish = (seconds: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve(seconds);
+    };
+    video.onloadedmetadata = () => finish(Number.isFinite(video.duration) ? video.duration : null);
+    video.onerror = () => finish(null);
+    video.src = url;
+  });
+}
+
+/**
  * Uploads a file straight from the browser to Supabase Storage and creates
  * its `media` row — no Next.js server involved for the file bytes.
  *
@@ -110,6 +138,10 @@ export async function uploadMediaFromBrowser(
   const path = `${category}/${crypto.randomUUID()}.${ext}`;
   const uploadUrl = `${supabaseUrl}/storage/v1/object/${bucket}/${path}`;
 
+  // Probed alongside (not blocking) the upload itself — a slow/failed probe
+  // should never delay or break the actual file upload.
+  const durationProbe = bucket === "videos" ? probeVideoDuration(file) : Promise.resolve(null);
+
   try {
     await uploadWithProgress(
       uploadUrl,
@@ -125,6 +157,8 @@ export async function uploadMediaFromBrowser(
     return { ok: false, error: err instanceof Error ? err.message : "Upload failed." };
   }
 
+  const durationSeconds = await durationProbe;
+
   const { data, error: insertError } = await supabase
     .from("media")
     .insert({
@@ -137,6 +171,7 @@ export async function uploadMediaFromBrowser(
       category,
       alt_text_en: altEn || null,
       alt_text_ar: altAr || null,
+      duration_seconds: durationSeconds !== null ? Math.round(durationSeconds) : null,
       uploaded_by: session.user.id,
     })
     .select("*")

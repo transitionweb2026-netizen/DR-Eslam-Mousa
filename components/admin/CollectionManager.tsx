@@ -25,6 +25,8 @@ export interface FieldConfig {
   options?: { value: string; label: string }[];
   mediaBucket?: "media" | "video-covers" | "videos" | "documents";
   mediaCategory?: MediaRow["category"];
+  /** For a `media` field whose bucket is "videos": the key of the sibling field to auto-fill with the uploaded file's real duration (see MediaPicker's `onDuration`). */
+  durationFieldKey?: string;
   help?: string;
 }
 
@@ -299,7 +301,7 @@ function RowEditor({
         {generalFields.length > 0 && (
           <div className="mt-5 flex flex-col gap-4">
             {generalFields.map((f) => (
-              <FieldInput key={f.key} field={f} value={values[f.key]} onChange={(v) => setField(f.key, v)} />
+              <FieldInput key={f.key} field={f} value={values[f.key]} onChange={(v) => setField(f.key, v)} onSiblingChange={setField} />
             ))}
           </div>
         )}
@@ -350,7 +352,18 @@ function RowEditor({
   );
 }
 
-function FieldInput({ field, value, onChange }: { field: FieldConfig; value: unknown; onChange: (v: unknown) => void }): ReactNode {
+function FieldInput({
+  field,
+  value,
+  onChange,
+  onSiblingChange,
+}: {
+  field: FieldConfig;
+  value: unknown;
+  onChange: (v: unknown) => void;
+  /** Lets a field (currently only a video `media` field with `durationFieldKey`) update another field in the same row. */
+  onSiblingChange?: (key: string, v: unknown) => void;
+}): ReactNode {
   const baseClasses =
     "glass-panel w-full rounded-xl border-transparent px-4 py-2.5 text-sm text-brand-ink outline-none focus-visible:outline-2 focus-visible:outline-brand-blue";
 
@@ -362,6 +375,7 @@ function FieldInput({ field, value, onChange }: { field: FieldConfig; value: unk
         category={field.mediaCategory ?? "general"}
         value={(value as MediaRow) ?? null}
         onChange={(media) => onChange(media)}
+        onDuration={field.durationFieldKey ? (label) => onSiblingChange?.(field.durationFieldKey!, label) : undefined}
       />
     );
   }

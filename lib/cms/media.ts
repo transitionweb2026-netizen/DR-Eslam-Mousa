@@ -31,6 +31,20 @@ export function resolveMediaUrl(media: Pick<MediaRow, "bucket_id" | "storage_pat
  * or fails to resolve — an admin left an optional image field empty, not a
  * sign Supabase itself is unavailable (see publicClient.ts for that case).
  */
+/**
+ * Formats a duration in whole seconds as "mm:ss" (or "h:mm:ss" past an
+ * hour) — e.g. 41 -> "00:41", 68 -> "01:08" — matching the style of the
+ * manually-typed Duration Label values already in use (e.g. "06:12").
+ */
+export function formatDurationLabel(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return hours > 0 ? `${hours}:${pad(minutes)}:${pad(secs)}` : `${pad(minutes)}:${pad(secs)}`;
+}
+
 export function toMediaImage(
   media: MediaRow | null,
   altFallback: Localized,
