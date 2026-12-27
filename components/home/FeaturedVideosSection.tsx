@@ -5,7 +5,8 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import type { Locale } from "@/lib/i18n/config";
-import { VideoCard } from "./VideoCard";
+import { VideoCard, toVideoLightboxItem } from "./VideoCard";
+import { VideoLightboxProvider } from "@/components/ui/VideoLightboxProvider";
 
 interface FeaturedVideosSectionProps {
   locale: Locale;
@@ -25,6 +26,7 @@ export function FeaturedVideosSection({ locale, intro, videos }: FeaturedVideosS
           description={intro.description}
         />
 
+        <VideoLightboxProvider locale={locale} items={videos.map((video) => toVideoLightboxItem(video, locale))}>
         <Stagger className="mt-12 flex flex-wrap justify-center gap-6">
           {videos.map((video) => (
             <StaggerItem key={video.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
@@ -32,6 +34,7 @@ export function FeaturedVideosSection({ locale, intro, videos }: FeaturedVideosS
             </StaggerItem>
           ))}
         </Stagger>
+        </VideoLightboxProvider>
 
         <div className="mt-12 flex justify-center">
           <Button href={`/${locale}/videos`} variant="secondary" withArrow>

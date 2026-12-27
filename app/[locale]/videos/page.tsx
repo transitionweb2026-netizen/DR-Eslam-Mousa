@@ -11,7 +11,8 @@ import { getFinalCtaSettings, getContactInfo, getSocialLinks } from "@/lib/cms/p
 import { Hero } from "@/components/home/Hero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { VideoCard } from "@/components/home/VideoCard";
+import { VideoCard, toVideoLightboxItem } from "@/components/home/VideoCard";
+import { VideoLightboxProvider } from "@/components/ui/VideoLightboxProvider";
 import { CTASection } from "@/components/home/CTASection";
 
 export async function generateMetadata({
@@ -61,6 +62,7 @@ export default async function VideosPage({ params }: PageProps<"/[locale]/videos
               Library" / "مكتبة الفيديو" copy (lib/cms/publicSections.ts's
               videos hero `eyebrow`) rather than inventing new wording. */}
           <SectionHeader locale={locale} headingId="video-library-heading" title={hero.content.eyebrow} />
+          <VideoLightboxProvider locale={locale} items={videos.map((video) => toVideoLightboxItem(video, locale))}>
           <Stagger className="mt-12 flex flex-wrap justify-center gap-6">
             {videos.map((video) => (
               <StaggerItem key={video.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
@@ -68,6 +70,7 @@ export default async function VideosPage({ params }: PageProps<"/[locale]/videos
               </StaggerItem>
             ))}
           </Stagger>
+          </VideoLightboxProvider>
         </div>
       </section>
 

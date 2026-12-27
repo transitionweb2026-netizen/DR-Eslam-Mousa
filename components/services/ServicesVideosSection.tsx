@@ -1,7 +1,8 @@
 import type { ServicesVideos } from "@/lib/cms/publicSections";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { VideoCard } from "@/components/home/VideoCard";
+import { VideoCard, toVideoLightboxItem } from "@/components/home/VideoCard";
+import { VideoLightboxProvider } from "@/components/ui/VideoLightboxProvider";
 import type { Locale } from "@/lib/i18n/config";
 
 /**
@@ -25,6 +26,7 @@ export function ServicesVideosSection({ locale, videos }: { locale: Locale; vide
           description={videos.intro.description}
         />
 
+        <VideoLightboxProvider locale={locale} items={cards.map((video) => toVideoLightboxItem(video, locale))}>
         <Stagger className="mt-12 flex flex-wrap justify-center gap-6">
           {cards.map((video) => (
             <StaggerItem key={video.id} className="w-full sm:w-[calc(50%-0.75rem)]">
@@ -32,6 +34,7 @@ export function ServicesVideosSection({ locale, videos }: { locale: Locale; vide
             </StaggerItem>
           ))}
         </Stagger>
+        </VideoLightboxProvider>
       </div>
     </section>
   );

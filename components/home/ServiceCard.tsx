@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HistoryModalLink } from "@/components/ui/HistoryModalLink";
 import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
 import { IconBadge } from "@/components/ui/IconBadge";
@@ -44,8 +44,8 @@ export function ServiceCard({ specialty, locale }: ServiceCardProps) {
   );
 
   return (
-    <Link href={`/${locale}/services/${specialty.slug}`} className={className}>
+    <HistoryModalLink kind="services" slug={specialty.slug} href={`/${locale}/services/${specialty.slug}`} className={className}>
       {body}
-    </Link>
+    </HistoryModalLink>
   );
 }

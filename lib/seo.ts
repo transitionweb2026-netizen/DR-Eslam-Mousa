@@ -9,8 +9,18 @@ export type PublicPath = (typeof PUBLIC_PATHS)[number];
 
 export const OG_IMAGE_PATH = "/og-image-v2.jpg";
 
+/** Absolute URL on the canonical domain; non-ASCII path segments (e.g. an Arabic slug) are percent-encoded. */
 export function absoluteUrl(path: string): string {
-  return `${SITE_URL}${path}`;
+  return `${SITE_URL}${encodeURI(path)}`;
+}
+
+/** Route params can arrive percent-encoded for non-ASCII slugs; CMS slugs are stored decoded. */
+export function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
 }
 
 export function localizedPath(locale: Locale, path: string): string {

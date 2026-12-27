@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { HistoryModalLink } from "@/components/ui/HistoryModalLink";
+import type { VideoLightboxItem } from "@/components/ui/VideoLightboxProvider";
 import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -6,20 +7,24 @@ import { siteContent } from "@/data/site";
 import type { VideoItem } from "@/data/videos";
 import type { Locale } from "@/lib/i18n/config";
 
+/** A video card for one lightbox item, in one locale. */
+export function toVideoLightboxItem(video: VideoItem, locale: Locale): VideoLightboxItem {
+  return { slug: video.slug, title: video.title[locale], src: video.src, poster: video.thumbnail.src };
+}
+
 /**
- * Links to the video's own /videos/[slug] detail page (see that route for
- * the server-rendered player and VideoObject JSON-LD) instead of opening
- * the click-to-play Video Modal, which left the player unreachable by
- * direct link or by a crawler. Visually identical to the old thumbnail
- * (components/ui/VideoThumbnail.tsx, still used by the Doctor Introduction
- * showcase video, which isn't part of this per-item-page collection).
+ * The thumbnail is a real link to the video's own /videos/[slug] page (its
+ * server-rendered player and VideoObject JSON-LD); inside a
+ * VideoLightboxProvider a plain click plays the video in place instead.
  */
 export function VideoCard({ video, locale }: { video: VideoItem; locale: Locale }) {
   return (
     <GlassCard className="glass-tint-blue flex h-full flex-col overflow-hidden p-3 sm:p-4">
-      <Link
+      <HistoryModalLink
+        kind="videos"
+        slug={video.slug}
         href={`/${locale}/videos/${video.slug}`}
-        aria-label={`${siteContent.actions.play[locale]}: ${video.title[locale]}`}
+        ariaLabel={`${siteContent.actions.play[locale]}: ${video.title[locale]}`}
         className="group relative block aspect-[9/16] w-full overflow-hidden rounded-3xl"
       >
         <Image
@@ -40,13 +45,13 @@ export function VideoCard({ video, locale }: { video: VideoItem; locale: Locale 
             {video.duration}
           </span>
         )}
-      </Link>
+      </HistoryModalLink>
       <div className="flex flex-1 flex-col p-3 pt-4 sm:p-4">
         <span className="text-xs font-semibold uppercase tracking-wide text-brand-blue">
           {video.category[locale]}
         </span>
         <h3 className="mt-2 text-lg font-bold text-brand-ink">{video.title[locale]}</h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-brand-muted">{video.description[locale]}</p>
+        <p className="mt-2 flex-1 whitespace-pre-line text-sm leading-relaxed text-brand-muted">{video.description[locale]}</p>
       </div>
     </GlassCard>
   );

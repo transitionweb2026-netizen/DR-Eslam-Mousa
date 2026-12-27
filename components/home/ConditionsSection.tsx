@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import type { Locale } from "@/lib/i18n/config";
 import { ConditionCard } from "./ConditionCard";
+import { ItemDetailModalProvider } from "@/components/detail/ItemDetailModalProvider";
+import { toItemDetailView } from "@/components/detail/ItemDetailBody";
 
 interface ConditionsSectionProps {
   locale: Locale;
@@ -25,6 +27,7 @@ export function ConditionsSection({ locale, intro, conditions }: ConditionsSecti
           description={intro.description}
         />
 
+        <ItemDetailModalProvider kind="conditions" locale={locale} items={conditions.map((item) => toItemDetailView(item, locale))}>
         <Stagger className="mt-12 flex flex-wrap justify-center gap-6">
           {conditions.map((condition) => (
             <StaggerItem key={condition.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
@@ -32,6 +35,7 @@ export function ConditionsSection({ locale, intro, conditions }: ConditionsSecti
             </StaggerItem>
           ))}
         </Stagger>
+        </ItemDetailModalProvider>
 
         <div className="mt-12 flex justify-center">
           <Button href={`/${locale}/services`} variant="secondary" withArrow>

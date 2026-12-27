@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import { isLocale, locales, localeTag, type Locale } from "@/lib/i18n/config";
 import {
   absoluteUrl,
+  decodeSlug,
   buildAlternates,
   localizedPath,
   breadcrumbListJsonLd,
@@ -16,12 +16,9 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { getConditions } from "@/lib/cms/publicContent";
 import { getFinalCtaSettings } from "@/lib/cms/publicSettings";
 import { siteContent } from "@/data/site";
-import { Icon } from "@/components/icons/Icon";
-import { IconBadge } from "@/components/ui/IconBadge";
+import { ItemDetailBody, toItemDetailView } from "@/components/detail/ItemDetailBody";
 import { Button } from "@/components/ui/Button";
 import { CTASection } from "@/components/home/CTASection";
-
-const benefitsLabel = { en: "Key Benefits", ar: "أبرز المزايا" } as const;
 
 export async function generateStaticParams() {
   const conditions = await getConditions();
@@ -42,7 +39,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { locale: rawLocale, slug } = await params;
+  const { locale: rawLocale, slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "en";
   const condition = await findCondition(slug);
   if (!condition) return {};
@@ -76,7 +74,8 @@ export default async function ConditionDetailPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale: rawLocale, slug } = await params;
+  const { locale: rawLocale, slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
 
@@ -118,45 +117,7 @@ export default async function ConditionDetailPage({
             ]}
           />
 
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl">
-            <Image
-              src={condition.image.src}
-              alt={condition.image.alt[locale]}
-              fill
-              priority
-              sizes="(min-width: 768px) 48rem, 100vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
-            <div className="absolute bottom-4 start-4">
-              <IconBadge icon={condition.icon} />
-            </div>
-          </div>
-
-          <h1 className="mt-8 text-3xl font-bold text-brand-ink sm:text-4xl lg:text-[2.75rem]">{condition.title[locale]}</h1>
-          <p className="mt-4 text-base leading-relaxed text-brand-muted sm:text-lg">{condition.description[locale]}</p>
-
-          <div className="mt-8 space-y-4 text-base leading-relaxed text-brand-ink-soft">
-            {condition.details[locale].map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-
-          {condition.benefits[locale].length > 0 && (
-            <div className="mt-10">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-brand-purple">{benefitsLabel[locale]}</h2>
-              <ul className="mt-4 space-y-3">
-                {condition.benefits[locale].map((benefit, index) => (
-                  <li key={index} className="flex items-start gap-3 text-sm leading-relaxed text-brand-ink-soft">
-                    <span className="chip-blue mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
-                      <Icon name="check" className="h-3 w-3" />
-                    </span>
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <ItemDetailBody item={toItemDetailView(condition, locale)} locale={locale} imagePriority />
 
           <div className="mt-10">
             <Button href={`/${locale}/services`} variant="secondary" withArrow>

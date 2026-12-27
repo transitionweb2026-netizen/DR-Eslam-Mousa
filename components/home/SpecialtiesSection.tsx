@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import type { Locale } from "@/lib/i18n/config";
 import { ServiceCard } from "./ServiceCard";
+import { ItemDetailModalProvider } from "@/components/detail/ItemDetailModalProvider";
+import { toItemDetailView } from "@/components/detail/ItemDetailBody";
 
 interface SpecialtiesSectionProps {
   locale: Locale;
@@ -25,6 +27,7 @@ export function SpecialtiesSection({ locale, intro, specialties }: SpecialtiesSe
           description={intro.description}
         />
 
+        <ItemDetailModalProvider kind="services" locale={locale} items={specialties.map((item) => toItemDetailView(item, locale))}>
         <Stagger className="mt-12 flex flex-wrap justify-center gap-6">
           {specialties.map((specialty) => (
             <StaggerItem key={specialty.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
@@ -32,6 +35,7 @@ export function SpecialtiesSection({ locale, intro, specialties }: SpecialtiesSe
             </StaggerItem>
           ))}
         </Stagger>
+        </ItemDetailModalProvider>
 
         <div className="mt-12 flex justify-center">
           <Button href={`/${locale}/services`} variant="secondary" withArrow>
