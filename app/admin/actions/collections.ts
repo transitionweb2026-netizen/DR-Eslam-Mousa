@@ -56,6 +56,19 @@ export async function upsertCollectionRow(
 
   const { id, ...patch } = values as { id?: string } & Record<string, unknown>;
 
+  // Slugs become public URLs (/en/articles/<slug>, sitemap, canonical):
+  // keep them to lowercase English letters, digits and single hyphens.
+  if (typeof patch.slug === "string") {
+    const slug = patch.slug.trim();
+    patch.slug = slug;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      return {
+        ok: false,
+        error: "The slug is used in the page address: use only lowercase English letters, numbers and hyphens (e.g. knee-surgery).",
+      };
+    }
+  }
+
   // `table` is a runtime-dynamic union (see ALLOWED_TABLES) — Supabase's
   // per-table Update/Insert types can't be statically verified against a
   // generic patch object here. That's fine: authorization and column

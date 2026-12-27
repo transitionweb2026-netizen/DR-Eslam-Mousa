@@ -204,6 +204,7 @@ export async function getVideos(): Promise<VideoItem[]> {
             }),
             src: (videoMedia ? resolveMediaUrl(videoMedia) : null) ?? row.external_url ?? "",
             duration: row.duration_label ?? "",
+            durationSeconds: videoMedia?.duration_seconds ?? null,
             category: { en: row.category_en ?? "", ar: row.category_ar ?? "" },
             featured: row.is_featured,
             publishedAt: row.published_at,

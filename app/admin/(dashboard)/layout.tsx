@@ -35,6 +35,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       }
 
       const { data: profile } = await supabase.from("profiles").select("email, role").eq("id", user.id).maybeSingle();
+      // A signed-in account without a CMS profile has no CMS access (RLS
+      // rejects all its writes anyway): sign it out instead of showing the UI.
+      if (!profile) {
+        await supabase.auth.signOut();
+        if (active) router.replace("/admin/login");
+        return;
+      }
       if (active) {
         setSession({ email: profile?.email ?? user.email ?? "", role: profile?.role ?? "editor" });
       }

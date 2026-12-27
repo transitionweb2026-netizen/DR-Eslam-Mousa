@@ -127,22 +127,13 @@ export function articleJsonLd(input: {
   };
 }
 
-/**
- * Parses the site's existing "mm:ss" / "h:mm:ss" Duration Label (e.g.
- * "06:12") into an ISO 8601 duration (e.g. "PT6M12S") for VideoObject JSON-LD.
- * Returns null for anything that doesn't match rather than guessing.
- */
-export function parseDurationLabelToIso8601(label: string): string | null {
-  const match = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(label.trim());
-  if (!match) return null;
-  const hours = match[1] ? Number(match[1]) : 0;
-  const minutes = Number(match[2]);
-  const seconds = Number(match[3]);
-  if ([hours, minutes, seconds].some((n) => Number.isNaN(n))) return null;
-  const h = hours > 0 ? `${hours}H` : "";
-  const m = minutes > 0 ? `${minutes}M` : "";
-  const s = `${seconds}S`;
-  return `PT${h}${m}${s}`;
+/** Whole seconds -> ISO 8601 duration (e.g. 68 -> "PT1M8S") for VideoObject JSON-LD. */
+function secondsToIso8601(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s}S`;
 }
 
 /**
@@ -157,11 +148,12 @@ export function videoObjectJsonLd(input: {
   description: string;
   thumbnailUrl: string;
   uploadDate: string | null;
-  durationLabel: string;
+  /** The uploaded file's measured length (media.duration_seconds) — never the hand-typed label. */
+  durationSeconds: number | null;
   contentUrl: string | null;
   embedUrl: string | null;
 }): JsonLdObject {
-  const duration = parseDurationLabelToIso8601(input.durationLabel);
+  const duration = input.durationSeconds ? secondsToIso8601(input.durationSeconds) : null;
   return {
     "@context": "https://schema.org",
     "@type": "VideoObject",

@@ -24,6 +24,8 @@ export interface VideoItem {
   src: string;
   /** mm:ss placeholder shown on the card. */
   duration: string;
+  /** Measured length of the uploaded file, when known (media.duration_seconds). */
+  durationSeconds?: number | null;
   category: Localized;
   /** Selects which videos surface in the Home page's Featured Videos section. */
   featured: boolean;

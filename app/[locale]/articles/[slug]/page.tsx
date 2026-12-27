@@ -4,6 +4,7 @@ import Image from "next/image";
 import { isLocale, locales, localeTag, type Locale } from "@/lib/i18n/config";
 import {
   absoluteUrl,
+  decodeSlug,
   buildAlternates,
   localizedPath,
   breadcrumbListJsonLd,
@@ -38,7 +39,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { locale: rawLocale, slug } = await params;
+  const { locale: rawLocale, slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "en";
   const article = await findArticle(slug);
   if (!article) return {};
@@ -73,7 +75,8 @@ export default async function ArticleDetailPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale: rawLocale, slug } = await params;
+  const { locale: rawLocale, slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, locales, localeTag, type Locale } from "@/lib/i18n/config";
 import {
   absoluteUrl,
+  decodeSlug,
   buildAlternates,
   localizedPath,
   breadcrumbListJsonLd,
@@ -37,7 +38,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { locale: rawLocale, slug } = await params;
+  const { locale: rawLocale, slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "en";
   const video = await findVideo(slug);
   if (!video) return {};
@@ -71,7 +73,8 @@ export default async function VideoDetailPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale: rawLocale, slug } = await params;
+  const { locale: rawLocale, slug: rawSlug } = await params;
+  const slug = decodeSlug(rawSlug);
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
 
@@ -93,7 +96,7 @@ export default async function VideoDetailPage({
             description: video.description[locale],
             thumbnailUrl,
             uploadDate: video.publishedAt || null,
-            durationLabel: video.duration,
+            durationSeconds: video.durationSeconds ?? null,
             contentUrl: video.src || null,
             embedUrl: null,
           }),
@@ -135,7 +138,7 @@ export default async function VideoDetailPage({
             {video.category[locale]}
           </span>
           <h1 className="mt-2 text-3xl font-bold text-brand-ink sm:text-4xl lg:text-[2.75rem]">{video.title[locale]}</h1>
-          <p className="mt-4 text-base leading-relaxed text-brand-muted sm:text-lg">{video.description[locale]}</p>
+          <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-brand-muted sm:text-lg">{video.description[locale]}</p>
 
           <div className="mt-10">
             <Button href={`/${locale}/videos`} variant="secondary" withArrow>

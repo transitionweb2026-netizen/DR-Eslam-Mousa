@@ -66,6 +66,18 @@ RewriteRule ^(.+)$ $1.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Security headers for every response (pages, assets and the 404 page).
+  # The static export inlines its bootstrap scripts, hence 'unsafe-inline';
+  # Supabase serves the CMS uploads and the admin's API/auth calls; video
+  # dialogs may embed YouTube's privacy-enhanced player.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https://lxqmqxuzfugmkgnunsyx.supabase.co wss://lxqmqxuzfugmkgnunsyx.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+
   # Content-hashed build assets (everything under /_next/static) never change.
   <FilesMatch "\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
